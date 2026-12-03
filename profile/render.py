@@ -52,65 +52,37 @@ CONFIG = dict(
     ],
     location="Semarang, Indonesia",
     college="Universitas Negeri Semarang  ·  class of 2023",
-    learning="about AI Engineering",
+    learning="Artificial Intellegance",
     status="learning AI",
     # logos orbiting the avatar (simple-icons slugs from icons.json)
-    orbit=["typescript", "javascript", "python", "react", "nextdotjs", "nodedotjs","docker"],
+    orbit=["typescript", "javascript", "python", "react", "nextdotjs", "nodedotjs","tailwindcss"],
     # Tech stack: three rings x 12 tools (simple-icons slugs)
     rings=[
-        ("FRONTEND  ·  WEB", "tang", ["typescript", "javascript", "react", "nextdotjs", "html5", "css",
-                                      "tailwindcss", "vite", "vuedotjs", "nodedotjs", "express", "nestjs"]),
-        ("BACKEND  ·  DATA", "sage", ["python", "fastapi", "flask", "postgresql", "mysql", "mongodb",
-                                      "redis", "prisma", "docker", "git", "github", "linux"]),
-        ("AI  ·  ML  ·  TOOLS", "blush", ["pytorch", "tensorflow", "scikitlearn", "pandas", "numpy", "jupyter",
-                                          "opencv", "huggingface", "kaggle", "firebase", "vercel", "postman"]),
+        ("FRONTEND", "tang", ["typescript", "javascript", "react", "nextdotjs", "html5", "css",
+                                      "tailwindcss", "vite", "nodedotjs"]),
+        ("BACKEND", "sage", ["mysql", "mongodb","redis","express"]),
+        ("TOOLS", "blush", ["postman", "docker", "git", "github"]),
     ],
     # Chat bubbles: (question, answer)
     chat=[
         ("こんにちは!  who are you?",
-         "I'm Yudi, a fullstack web developer from Semarang. I build things with TypeScript and Python."),
+         "I'm Yudi, a fullstack web developer"),
         ("where do you study?",
-         "Universitas Negeri Semarang (UNNES), class of 2023."),
+         "Universitas Negeri Semarang"),
         ("what are you into right now?",
-         "Machine Learning. The plan: grow from fullstack dev into an AI engineer, one commit at a time."),
+         "Machine Learning. The plan: grow from fullstack dev into an AI engineer"),
         ("how do I reach you?",
-         "Scroll down, every link is at the bottom. Or open an issue, I read those too."),
-    ],
-    # Competitive programming (SAMPLE numbers - replace with yours)
-    comp=[
-        ("LeetCode", "leetcode", "tang", 120, 500, "problems solved"),
-        ("CodeChef", "codechef", "blush", 45, 200, "problems solved"),
-        ("GeeksforGeeks", "geeksforgeeks", "sage", 80, 300, "problems solved"),
-        ("HackerRank", "hackerrank", "butter", 60, 200, "problems solved"),
-    ],
-    # Four pinned-style projects (SAMPLE - replace with yours)
-    projects=[
-        dict(repo="portfolio-sakura", color="tang", lang="TypeScript", langcolor="#3178C6",
-             desc="Personal portfolio with a calm Japanese-inspired UI, built with Next.js and Tailwind CSS.",
-             tech=["nextdotjs", "typescript", "tailwindcss", "vercel"]),
-        dict(repo="ml-playground", color="blush", lang="Python", langcolor="#3572A5",
-             desc="Notebooks and small experiments from my machine learning journey: PyTorch and scikit-learn.",
-             tech=["python", "pytorch", "scikitlearn", "jupyter"]),
-        dict(repo="taskflow-api", color="sage", lang="TypeScript", langcolor="#3178C6",
-             desc="REST API for task management with auth, validation and a PostgreSQL database.",
-             tech=["nodedotjs", "express", "postgresql", "docker"]),
-        dict(repo="campus-connect", color="butter", lang="JavaScript", langcolor="#F1E05A",
-             desc="Fullstack web app that helps students share schedules, notes and campus news.",
-             tech=["react", "nodedotjs", "mongodb", "firebase"]),
+         "Scroll down, every link is at the bottom"),
     ],
     # Link buttons: (label, icon slug, url). Edit URLs in README.md too.
     links=[
         ("Email", "gmail", "#EA4335"),
         ("LinkedIn", "linkedin", "#0A66C2"),
         ("GitHub", "github", None),
-        ("LeetCode", "leetcode", "#FFA116"),
-        ("CodeChef", "codechef", None),
-        ("GeeksforGeeks", "geeksforgeeks", "#2F8D46"),
-        ("HackerRank", "hackerrank", "#2EC866"),
     ],
-    footer="Thanks for stopping by — let's build something that scales.",
+    footer="Let's build something that scales.",
 )
-USER = CONFIG["username"]
+USER = CONFIG["yudisuryawan7"]
 
 # ════════════════════════════════════════════════════════════════════════════
 #  palette + colour helpers
@@ -349,9 +321,6 @@ class Book:
         return "".join(out)
 
 
-# ════════════════════════════════════════════════════════════════════════════
-#  svg scaffolding
-# ════════════════════════════════════════════════════════════════════════════
 BASE_CSS = ("text{font-kerning:normal}.st{display:none}"
             "@media (prefers-reduced-motion:reduce){*{animation:none!important}.an{display:none}.st{display:inline}}")
 
@@ -423,9 +392,6 @@ def sample_tag(bk, w, h, flag, top=False):
                 'opacity=".65"')
 
 
-# ════════════════════════════════════════════════════════════════════════════
-#  data: GitHub GraphQL + achievements + avatar, with sample fallbacks
-# ════════════════════════════════════════════════════════════════════════════
 def http(url, data=None, headers=None, timeout=25):
     req = urllib.request.Request(url, data=data, headers=headers or {})
     with urllib.request.urlopen(req, timeout=timeout) as r:
