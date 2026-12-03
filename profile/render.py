@@ -51,7 +51,7 @@ CONFIG = dict(
         "Interest AI Engineer",
     ],
     location="Semarang, Indonesia",
-    college="Universitas Negeri Semarang  ·  class of 2023",
+    college="Universitas Negeri Semarang",
     learning="Artificial Intellegance",
     status="learning AI",
     # logos orbiting the avatar (simple-icons slugs from icons.json)
@@ -78,11 +78,10 @@ CONFIG = dict(
     links=[
         ("Email", "gmail", "#EA4335"),
         ("LinkedIn", "linkedin", "#0A66C2"),
-        ("GitHub", "github", None),
     ],
     footer="Let's build something that scales.",
 )
-USER = CONFIG["yudisuryawan7"]
+USER = CONFIG["username"]
 
 # ════════════════════════════════════════════════════════════════════════════
 #  palette + colour helpers
