@@ -10,7 +10,7 @@
 
 <img src="profile/cards/stats.svg" width="49%" alt="GitHub stats"> <img src="profile/cards/langs.svg" width="49%" alt="Most used languages">
 
-<img src="profile/cards/streak.svg" width="100%" alt="Contribution streak">
+<!-- <img src="profile/cards/streak.svg" width="100%" alt="Contribution streak"> -->
 
 <img src="profile/cards/tetris.svg" width="100%" alt="Contribution Tetris">
 

@@ -1,19 +1,3 @@
-#!/usr/bin/env python3
-"""
-Animated GitHub profile README - card generator.
-
-Writes every SVG card into profile/cards/. Each card is self-contained and works
-inside GitHub's image sandbox: no JavaScript, only an inline <style> block (CSS
-keyframes) and SMIL, fonts subset with fontTools and embedded as base64 WOFF.
-
-  python profile/render.py            # animated cards
-  STATIC=1 python profile/render.py   # final frame only (no animation)
-
-Environment: GH_PAT or GITHUB_TOKEN  -> live data from the GitHub GraphQL API.
-Without a token (or when a request fails) clearly labelled SAMPLE data is used.
-
-Edit CONFIG below to make the cards yours.
-"""
 from __future__ import annotations
 
 import base64
@@ -25,7 +9,6 @@ import os
 import random
 import re
 import sys
-import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -40,30 +23,20 @@ ICONS = json.loads((HERE / "icons.json").read_text(encoding="utf-8"))
 STATIC = os.environ.get("STATIC") == "1"
 TOKEN = os.environ.get("GH_PAT") or os.environ.get("GITHUB_TOKEN") or ""
 
-# ════════════════════════════════════════════════════════════════════════════
-#  CONFIG  -  edit me
-# ════════════════════════════════════════════════════════════════════════════
 CONFIG = dict(
     username="yudisuryawan7",
     name="Yudi Suryawan",
     roles=[
         "Fullstack Web Developer",
-        "Interest AI Engineer",
+        "Interest to AI",
     ],
-    location="Semarang, Indonesia",
-    college="Universitas Negeri Semarang",
-    learning="Artificial Intellegance",
-    status="learning AI",
-    # logos orbiting the avatar (simple-icons slugs from icons.json)
     orbit=["typescript", "javascript", "python", "react", "nextdotjs", "nodedotjs","tailwindcss"],
-    # Tech stack: three rings x 12 tools (simple-icons slugs)
     rings=[
         ("FRONTEND", "tang", ["typescript", "javascript", "react", "nextdotjs", "html5", "css",
                                       "tailwindcss", "vite", "nodedotjs"]),
         ("BACKEND", "sage", ["mysql", "mongodb","redis","express"]),
         ("TOOLS", "blush", ["postman", "docker", "git", "github"]),
     ],
-    # Chat bubbles: (question, answer)
     chat=[
         ("こんにちは!  who are you?",
          "I'm Yudi, a fullstack web developer"),
@@ -74,7 +47,6 @@ CONFIG = dict(
         ("how do I reach you?",
          "Scroll down, every link is at the bottom"),
     ],
-    # Link buttons: (label, icon slug, url). Edit URLs in README.md too.
     links=[
         ("Email", "gmail", "#EA4335"),
         ("LinkedIn", "linkedin", "#0A66C2"),
@@ -83,9 +55,7 @@ CONFIG = dict(
 )
 USER = CONFIG["username"]
 
-# ════════════════════════════════════════════════════════════════════════════
-#  palette + colour helpers
-# ════════════════════════════════════════════════════════════════════════════
+
 C = dict(
     bg="#0F1012", border="#26292E", text="#F3EEE6", muted="#A29C94", panel="#16181B", panel2="#1C1E22",
     tang="#FF8A3D", butter="#FFD45C", sage="#8FD694", blush="#FF9EB1", ink="#1A1208",
@@ -972,9 +942,6 @@ def card_about(D):
     return document(W, H, body, bk, "About me - chat", css, anim, defs)
 
 
-# ════════════════════════════════════════════════════════════════════════════
-#  3  TECH STACK (three SMIL-driven 3D rings)
-# ════════════════════════════════════════════════════════════════════════════
 def ball_defs():
     return (f'<radialGradient id="ballG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/>'
             f'<stop offset=".35" stop-color="#F3ECDF"/><stop offset=".75" stop-color="#CFC5B5"/><stop offset="1" stop-color="#B7AD9E"/></radialGradient>'
@@ -998,57 +965,56 @@ def card_tech(D):
     W, H = 1280, 410
     bk, css, anim, defs, body = Book(), "", "", "", ""
     body += f'<rect width="{W}" height="{H}" fill="url(#shippo)"/>'
-    hd, _ = section_head(bk, 40, 62, "Tech Stack", "// 36 tools, 3 orbits", "技")
+    slugs = []
+    seen = set()
+    for _, _, ring_slugs in CONFIG["rings"]:
+        for slug in ring_slugs:
+            if slug not in seen:
+                seen.add(slug)
+                slugs.append(slug)
+    hd, _ = section_head(bk, 40, 62, "Tech Stack", f"// {len(slugs)} tools, 1 orbit", "技")
     body += hd
     body += bk.T(W - 130, 380, "技", 330, "j", C["blush"], "middle", 'opacity=".045"')
     defs += ball_defs()
-    CY, A_, B_ = 262, 172, 64
+    cxr, CY, A_, B_ = 640, 262, 330, 112
+    tilt, dr = 0, 1
+    col = C["tang"]
     PER = 32.0
     STEPS = 36
     SAMPLES = [k / STEPS for k in range(STEPS + 1)]
-    layer_back, layer_front = "", ""
-    centers = [215, 640, 1065]
-    tilts = [-9, 0, 9]
-    dirs = [1, -1, 1]
-    for ri, (title, ckey, slugs) in enumerate(CONFIG["rings"]):
-        col = A(ckey)
-        cxr, tilt, dr = centers[ri], tilts[ri], dirs[ri]
-        for slug in slugs:
-            defs += f'<g id="bl_{ri}_{slug}">{ball(slug)}</g>'
-        # ring title + track
-        body += bk.T(cxr, 148, title, 14, "m", col, "middle", ls=2.2)
-        body += f'<g transform="rotate({tilt} {cxr} {CY})"><ellipse cx="{cxr}" cy="{CY}" rx="{A_}" ry="{B_}" fill="none" stroke="{col}" stroke-opacity=".28" stroke-dasharray="3 7"/>'
-        body += f'<ellipse cx="{cxr}" cy="{CY + 30}" rx="{A_ - 14}" ry="{B_ - 10}" fill="{col}" fill-opacity=".05"/></g>'
-        items_a, items_s = "", ""
-        N = len(slugs)
-        for k, slug in enumerate(slugs):
-            th0 = math.tau * k / N
-            tr, sc, op = [], [], []
-            for f in SAMPLES:
-                th = th0 + dr * math.tau * f
-                x, y, d = cxr + A_ * math.cos(th), CY + B_ * math.sin(th), math.sin(th)
-                tr.append(f"{n(x, 1)},{n(y, 1)}")
-                sc.append(n(0.74 + 0.46 * (d + 1) / 2, 3))
-                op.append(n(0.5 + 0.5 * (d + 1) / 2, 3))
-            th = th0
+    for slug in slugs:
+        defs += f'<g id="bl_tech_{slug}">{ball(slug)}</g>'
+    body += bk.T(cxr, 148, "TECH STACK", 14, "m", col, "middle", ls=2.2)
+    body += f'<ellipse cx="{cxr}" cy="{CY}" rx="{A_}" ry="{B_}" fill="none" stroke="{col}" stroke-opacity=".28" stroke-dasharray="3 7"/>'
+    body += f'<ellipse cx="{cxr}" cy="{CY + 48}" rx="{A_ - 28}" ry="{B_ - 24}" fill="{col}" fill-opacity=".05"/>'
+    items_a, items_s = "", ""
+    N = len(slugs)
+    for k, slug in enumerate(slugs):
+        th0 = math.tau * k / N
+        tr, sc, op = [], [], []
+        for f in SAMPLES:
+            th = th0 + dr * math.tau * f
             x, y, d = cxr + A_ * math.cos(th), CY + B_ * math.sin(th), math.sin(th)
-            s0 = 0.74 + 0.46 * (d + 1) / 2
-            o0 = 0.5 + 0.5 * (d + 1) / 2
-            ref = f'<g transform="rotate({-tilt})"><use href="#bl_{ri}_{slug}"/></g>'
-            items_a_one = (f'<g transform="translate({n(x, 1)} {n(y, 1)}) scale({n(s0, 3)})" opacity="{n(o0, 2)}">'
-                           f'<animateTransform attributeName="transform" type="translate" values="{";".join(tr)}" dur="{n(PER)}s" repeatCount="indefinite"/>'
-                           f'<animateTransform attributeName="transform" type="scale" additive="sum" values="{";".join(sc)}" dur="{n(PER)}s" repeatCount="indefinite"/>'
-                           f'<animate attributeName="opacity" values="{";".join(op)}" dur="{n(PER)}s" repeatCount="indefinite"/>{ref}</g>')
-            items_a += items_a_one
-            items_s += (f'<g transform="translate({n(x, 1)} {n(y, 1)}) scale({n(s0, 3)})" opacity="{n(o0, 2)}">{ref}</g>')
-        clip_b = f'<clipPath id="cb{ri}"><rect x="{cxr - A_ - 60}" y="{CY - B_ - 60}" width="{2 * A_ + 120}" height="{B_ + 60}"/></clipPath>'
-        clip_f = f'<clipPath id="cf{ri}"><rect x="{cxr - A_ - 60}" y="{CY - 0.4}" width="{2 * A_ + 120}" height="{B_ + 90}"/></clipPath>'
-        defs += clip_b + clip_f
-        rot = f'transform="rotate({tilt} {cxr} {CY})"'
-        layer_back += f'<g {rot}><g clip-path="url(#cb{ri})">{smil(items_a, items_s)}</g></g>'
-        layer_front += f'<g {rot}><g clip-path="url(#cf{ri})">{smil(items_a, items_s)}</g></g>'
+            tr.append(f"{n(x, 1)},{n(y, 1)}")
+            sc.append(n(0.74 + 0.46 * (d + 1) / 2, 3))
+            op.append(n(0.5 + 0.5 * (d + 1) / 2, 3))
+        th = th0
+        x, y, d = cxr + A_ * math.cos(th), CY + B_ * math.sin(th), math.sin(th)
+        s0 = 0.74 + 0.46 * (d + 1) / 2
+        o0 = 0.5 + 0.5 * (d + 1) / 2
+        ref = f'<use href="#bl_tech_{slug}"/>'
+        items_a += (f'<g transform="translate({n(x, 1)} {n(y, 1)}) scale({n(s0, 3)})" opacity="{n(o0, 2)}">'
+                    f'<animateTransform attributeName="transform" type="translate" values="{";".join(tr)}" dur="{n(PER)}s" repeatCount="indefinite"/>'
+                    f'<animateTransform attributeName="transform" type="scale" additive="sum" values="{";".join(sc)}" dur="{n(PER)}s" repeatCount="indefinite"/>'
+                    f'<animate attributeName="opacity" values="{";".join(op)}" dur="{n(PER)}s" repeatCount="indefinite"/>{ref}</g>')
+        items_s += (f'<g transform="translate({n(x, 1)} {n(y, 1)}) scale({n(s0, 3)})" opacity="{n(o0, 2)}">{ref}</g>')
+    clip_b = f'<clipPath id="cbtech"><rect x="{cxr - A_ - 60}" y="{CY - B_ - 60}" width="{2 * A_ + 120}" height="{B_ + 60}"/></clipPath>'
+    clip_f = f'<clipPath id="cftech"><rect x="{cxr - A_ - 60}" y="{CY - 0.4}" width="{2 * A_ + 120}" height="{B_ + 90}"/></clipPath>'
+    defs += clip_b + clip_f
+    layer_back = f'<g clip-path="url(#cbtech)">{smil(items_a, items_s)}</g>'
+    layer_front = f'<g clip-path="url(#cftech)">{smil(items_a, items_s)}</g>'
     body += layer_back + layer_front
-    return document(W, H, body, bk, "Tech stack - three rotating rings", css, anim, defs)
+    return document(W, H, body, bk, "Tech stack - one rotating ring", css, anim, defs)
 
 
 # ════════════════════════════════════════════════════════════════════════════
