@@ -31,12 +31,9 @@ CONFIG = dict(
         "Interest to AI",
     ],
     orbit=["typescript", "javascript", "python", "react", "nextdotjs", "nodedotjs","tailwindcss"],
-    rings=[
-        ("FRONTEND", "tang", ["typescript", "javascript", "react", "nextdotjs", "html5", "css",
-                                      "tailwindcss", "vite", "nodedotjs"]),
-        ("BACKEND", "sage", ["mysql", "mongodb","redis","express"]),
-        ("TOOLS", "blush", ["postman", "docker", "git", "github"]),
-    ],
+    tech_stack=["typescript", "javascript", "react", "nextdotjs", "html5", "css",
+                "tailwindcss", "vite", "nodedotjs", "mysql", "mongodb", "redis",
+                "express", "postman", "docker", "git", "github"],
     chat=[
         ("こんにちは!  who are you?",
          "I'm Yudi, a fullstack web developer"),
@@ -761,16 +758,6 @@ def card_header(D):
     anim += (".orb{animation:spin 44s linear infinite}.ctr{animation:spinr 44s linear infinite}"
              + kf("spinr", [(0, "transform:rotate(0)"), (100, "transform:rotate(-360deg)")]))
 
-    # status bubble
-    bx, by = cx + 52, cy + 98
-    sw = tw(CONFIG["status"], 13, "m") + 44
-    body += (f'<g class="float" transform="translate({bx} {by})"><path d="M0 12 Q0 0 12 0 H{n(sw - 12)} Q{n(sw)} 0 {n(sw)} 12 V22 '
-             f'Q{n(sw)} 34 {n(sw - 12)} 34 H20 L8 44 L10 34 H12 Q0 34 0 22Z" fill="{C["panel"]}" stroke="{C["border"]}"/>'
-             f'<circle class="pulse" cx="17" cy="17" r="4.5" fill="{C["sage"]}"/>'
-             + bk.T(30, 22, CONFIG["status"], 13, "m", C["text"]) + "</g>")
-    anim += (".float{animation:fl 4s ease-in-out infinite}" + kf("fl", [(0, "translate:0 0"), (50, "translate:0 -4px"), (100, "translate:0 0")])
-             + ".pulse{animation:pu 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}"
-             + kf("pu", [(0, "transform:scale(1);opacity:1"), (50, "transform:scale(1.5);opacity:.5"), (100, "transform:scale(1);opacity:1")]))
     body += pm
 
     # ── right side
@@ -838,19 +825,13 @@ def card_header(D):
     body += (f'<g class="cur" style="transform:translateX({n(r0)}px)"><rect class="blink" x="{n(tx0 + 2)}" y="200" width="{n(cw * .9)}" height="30" '
              f'rx="2" fill="{C["tang"]}"/></g>')
 
-    # info lines
-    rows = [(ico_pin, CONFIG["location"]), (ico_cap, CONFIG["college"]), (ico_book, "Learning: " + CONFIG["learning"])]
-    for k, (ic, tx) in enumerate(rows):
-        yy = 276 + k * 38
-        body += ic(X, yy - 17, C["tang"]) + bk.T(X + 34, yy, tx, 21, "b5", C["text"] if k < 2 else C["butter"])
-
     # stats
-    body += f'<line x1="{X}" y1="372" x2="{W - 40}" y2="372" stroke="{C["border"]}"/>'
+    body += f'<line x1="{X}" y1="322" x2="{W - 40}" y2="322" stroke="{C["border"]}"/>'
     stats = [(fmt(D["followers"]), "followers", C["tang"]), (fmt(D["stars"]), "stars earned", C["butter"]),
              (fmt(D["repos"]), "repositories", C["sage"]), (fmt(D["total"]), "contributions · last year", C["blush"])]
     for k, (v, lab, col) in enumerate(stats):
         sx = X + k * 175 + (0 if k < 3 else 0)
-        body += f'<g class="rise" style="animation-delay:{n(.15 * k + 1.2, 2)}s">' + bk.T(sx, 422, v, 42, "b8", col) + bk.T(sx, 446, lab, 12, "m", C["muted"]) + "</g>"
+        body += f'<g class="rise" style="animation-delay:{n(.15 * k + 1.2, 2)}s">' + bk.T(sx, 382, v, 42, "b8", col) + bk.T(sx, 406, lab, 12, "m", C["muted"]) + "</g>"
     anim += ".rise{animation:rise 14s ease-out infinite both}" + kf("rise", [(0, "transform:translateY(14px);opacity:0"), (4, "transform:none;opacity:1"),
                                                                               (88, "transform:none;opacity:1"), (95, "transform:translateY(-6px);opacity:0"), (100, "opacity:0")])
     body += sample_tag(bk, W, H, D["sample"], top=True)
@@ -965,13 +946,7 @@ def card_tech(D):
     W, H = 1280, 410
     bk, css, anim, defs, body = Book(), "", "", "", ""
     body += f'<rect width="{W}" height="{H}" fill="url(#shippo)"/>'
-    slugs = []
-    seen = set()
-    for _, _, ring_slugs in CONFIG["rings"]:
-        for slug in ring_slugs:
-            if slug not in seen:
-                seen.add(slug)
-                slugs.append(slug)
+    slugs = list(dict.fromkeys(CONFIG["tech_stack"]))
     hd, _ = section_head(bk, 40, 62, "Tech Stack", f"// {len(slugs)} tools, 1 orbit", "技")
     body += hd
     body += bk.T(W - 130, 380, "技", 330, "j", C["blush"], "middle", 'opacity=".045"')
@@ -1896,11 +1871,8 @@ BTN_FILES = ["btn_email", "btn_linkedin", "btn_github", "btn_leetcode", "btn_cod
 def all_cards(D):
     cards = [("header", card_header), ("about", card_about), ("tech", card_tech), ("stats", card_stats), ("langs", card_langs),
              ("streak", card_streak), ("tetris", card_tetris), ("activity", card_activity), ("trophies", card_trophies),
-             ("achievements", card_achievements), ("comp", card_comp)]
+             ("achievements", card_achievements)]
     out = [(nm, fn(D)) for nm, fn in cards]
-    out.append(("projects_head", card_heading("Projects", "pinned repos · click a card", "作", C["butter"])))
-    for i in range(len(CONFIG["projects"])):
-        out.append((f"proj_{i + 1}", card_project(D, i)))
     for i, nm in enumerate(BTN_FILES[:len(CONFIG["links"])]):
         out.append((nm, card_button(i)))
     out.append(("footer", card_footer(D)))

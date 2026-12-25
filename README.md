@@ -6,7 +6,7 @@
 
 <img src="profile/cards/about.svg" width="100%" alt="About me, as a chat">
 
-<img src="profile/cards/tech.svg" width="100%" alt="Tech stack on three rotating rings">
+<img src="profile/cards/tech.svg" width="100%" alt="Tech stack on one rotating ring">
 
 <img src="profile/cards/stats.svg" width="49%" alt="GitHub stats"> <img src="profile/cards/langs.svg" width="49%" alt="Most used languages">
 
